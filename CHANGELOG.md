@@ -68,6 +68,10 @@ because a commit list cannot express them.
 - New diagnostics: `E-MEM-BLOCK`, `E-MEM-KEY`, `E-MEM-VERSION`, `E-MEM-HASH`, `E-MEM-LOCALID`,
   `E-MEM-VALIDTO`, `E-MEM-PARENT`, `E-KIND-NOT-BACKLOG`, `E-PROJ-KIND`, `E-TEAM-KEY-MEMORY`,
   `W-MEM-KEY-DUP`, `W-MEM-VERSION-DUP`, `W-MEM-SUPERSEDE-STATE`.
+- **Workspace search results open what they found** (`GIT-US-0221`, docs/05 §3.1). Each row of the
+  workspace search is now a link to the item, the spec of a requirement, or the knowledge-base page;
+  until now only the project search overlay could open a hit. A source file has no screen and stays
+  plain text.
 
 ### Changed
 

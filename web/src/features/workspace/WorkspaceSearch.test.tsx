@@ -293,6 +293,83 @@ describe('WorkspaceSearch', () => {
     ).toBeInTheDocument();
   });
 
+  describe('opening a result', () => {
+    async function searchFor(found: SearchHit[]) {
+      const provider = pandoProvider();
+      vi.spyOn(provider, 'search').mockResolvedValue({ hits: found });
+      renderWithRouter({ index: WorkspaceSearch, provider });
+      await userEvent.type(
+        await screen.findByRole('searchbox', undefined, { timeout: 5000 }),
+        'login',
+      );
+    }
+
+    it('opens the item view when an item is clicked', async () => {
+      await searchFor(hits);
+      const link = await screen.findByRole('link', { name: 'Login with SSO' }, { timeout: 5000 });
+      expect(link).toHaveAttribute('href', '/p/ACME/items/ACME-US-0042');
+
+      await userEvent.click(link);
+      expect(await screen.findByTestId('placeholder')).toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    });
+
+    it('links a page to the knowledge base of the project it came from', async () => {
+      await searchFor([...hits, semanticHit]);
+      expect(
+        await screen.findByRole('link', { name: 'Definition of Done' }, { timeout: 5000 }),
+      ).toHaveAttribute('href', '/p/ACME-TEAM/kb/knowledge/ways-of-working/definition-of-done.md');
+      // A hit related by meaning opens the same way an exact one does.
+      expect(screen.getByRole('link', { name: 'Identity provider' })).toHaveAttribute(
+        'href',
+        '/p/ACME-TEAM/kb/knowledge/security/identity-provider.md',
+      );
+    });
+
+    it('links a requirement to the spec that holds it', async () => {
+      await searchFor([
+        {
+          kind: 'requirement',
+          id: 'ACME-SP-0001.R2',
+          spec: 'ACME-SP-0001',
+          path: 'docs/.pmngr/specs/ACME-SP-0001-login.md',
+          title: 'Reject an expired token',
+          project: 'ACME',
+          source: 'core',
+        },
+      ]);
+      expect(
+        await screen.findByRole('link', { name: 'Reject an expired token' }, { timeout: 5000 }),
+      ).toHaveAttribute('href', '/p/ACME/items/ACME-SP-0001');
+    });
+
+    it('leaves a hit without a screen as plain text', async () => {
+      await searchFor([
+        {
+          kind: 'file',
+          path: 'internal/server/login.go',
+          title: 'Login',
+          project: 'ACME',
+          source: 'core',
+        },
+        // Without a project there is no route to build.
+        { kind: 'item', id: 'ACME-US-0042', title: 'Orphan', source: 'core' },
+      ]);
+      const list = await screen.findByRole('list', { name: /search results/i }, { timeout: 5000 });
+      expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+      expect(within(list).queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    it('expands a snippet without leaving the search', async () => {
+      await searchFor([{ ...semanticHit, snippet: 'login exchange token '.repeat(20) }]);
+      await userEvent.click(
+        await screen.findByRole('button', { name: /show more/i }, { timeout: 5000 }),
+      );
+      expect(screen.getByRole('button', { name: /show less/i })).toBeInTheDocument();
+      expect(screen.getByRole('searchbox')).toBeInTheDocument();
+    });
+  });
+
   describe('project filter', () => {
     it('selects every project by default and sends no scope', async () => {
       const provider = twoProjectProvider();

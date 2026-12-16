@@ -241,7 +241,10 @@ a workspace the same title can exist in two repositories. With more than one pro
 (or team) open, a project multi-select (`SearchProjectFilter.tsx`) scopes the query:
 every key is checked by default, "All" and "None" reset it, the selection survives a
 new query, and an empty selection shows a hint instead of querying. All checked sends
-no scope at all; otherwise the query carries `projectKeys` (GIT-US-0102). Below the repos: "Recently edited" (from the
+no scope at all; otherwise the query carries `projectKeys` (GIT-US-0102). Each row is a link,
+clickable over its whole area: an item opens at `/p/$projectKey/items/$id`, a requirement
+opens the spec that holds it, and a page opens at `/p/$projectKey/kb/<vault path>`. A `file`
+hit from the code index has no screen and stays plain text. Below the repos: "Recently edited" (from the
 index, `updated desc`, limit 20), "Assigned to me" (matching `team.yaml` identity
 or the configured git author email), and a sync health strip.
 
