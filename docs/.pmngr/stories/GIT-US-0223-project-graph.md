@@ -2,13 +2,13 @@
 id: GIT-US-0223
 type: story
 title: Project graph of work items, their dependencies and status
-status: in_review
+status: done
 priority: medium
 author: claude-code
 labels: [web]
 estimate: 8
 created: 2026-12-16T13:11:53Z
-updated: 2026-12-16T13:21:24Z
+updated: 2026-12-16T19:44:53Z
 ---
 
 ## Description
