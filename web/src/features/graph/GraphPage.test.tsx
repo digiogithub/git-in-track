@@ -83,6 +83,17 @@ describe('GraphPage', () => {
     expect(router.state.location.search).toEqual({ tasks: true, group: 'milestone' });
   });
 
+  it('hides the epics that are fully done until asked for them', async () => {
+    const items = sampleItems.map((item) =>
+      item.type === 'story' ? { ...item, status: 'done' } : item,
+    );
+    const { router } = renderGraph(new FakeProvider({ items }));
+    expect(await screen.findByText(/Everything here is finished/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('switch', { name: 'Show done epics' }));
+    expect(await screen.findByRole('region', { name: 'Single sign-on' })).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ done: true });
+  });
+
   it('filters by text and by status', async () => {
     renderGraph();
     await card('ACME-US-0042');

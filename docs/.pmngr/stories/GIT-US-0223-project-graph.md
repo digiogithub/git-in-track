@@ -20,6 +20,7 @@ As someone planning a project, I want to see its work items on a canvas with the
 - [x] Each backlog project has a "graph" entry in the sidebar, at `/p/<KEY>/graph`.
 - [x] Stories are cards with their status and task progress; a switch adds the tasks.
 - [x] Lanes group by epic or by milestone and show their progress; finished cards fold.
+- [x] Epics and milestones that are fully done are hidden until a switch shows them.
 - [x] Arrows follow `blocks`/`blocked_by`; blocked cards are recognisable without colour.
 - [x] Selecting a card highlights its chain and opens a panel that links to the item view.
 - [x] Dependencies can be added and removed, by pointer and by keyboard, and undone; cycles are refused.

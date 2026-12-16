@@ -11,6 +11,8 @@ import type { GroupBy } from './model';
 export type GraphSearch = {
   group?: GroupBy;
   tasks?: boolean;
+  /** Show the lanes in which everything is finished. */
+  done?: boolean;
   /** Comma-separated workflow statuses. */
   status?: string;
   blocked?: boolean;
@@ -30,6 +32,7 @@ export function validateGraphSearch(
   return {
     ...(raw['group'] === 'milestone' ? { group: 'milestone' as const } : {}),
     ...(raw['tasks'] === true ? { tasks: true } : {}),
+    ...(raw['done'] === true ? { done: true } : {}),
     ...(raw['blocked'] === true ? { blocked: true } : {}),
     ...text('status'),
     ...text('q'),

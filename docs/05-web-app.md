@@ -150,7 +150,7 @@ state is shareable by URL and survives reloads.
   /p/$projectKey/specs                      SpecsPage     (as built, ?status= &coverage=)
   /p/$projectKey/specs/coverage             CoverageMatrixPage (as built, ?spec= &status=)
   /p/$projectKey/specs/$specId/$req         RequirementDetail (as built, $req = R<n>)
-  /p/$projectKey/graph                      GraphPage     (as built, ?group= &tasks= &status= &blocked= &q= &item=)
+  /p/$projectKey/graph                      GraphPage     (as built, ?group= &tasks= &done= &status= &blocked= &q= &item=)
 /team/$teamId                            TeamLayout
   /team/$teamId/kb/*                        TeamKbViewer
   /team/$teamId/boards                      BoardList
@@ -274,8 +274,9 @@ that a longer chain already implies is drawn, dashed, only while one of its ends
 - *Blocked* is computed, not stored: an item in a `todo` status that waits for an unfinished item
   of the same project. The card is hatched and names what it waits for. An item of another project
   has no status here, so it is listed in the panel but never blocks.
-- Three or more finished cards (done or cancelled) in a lane fold into one stub. Filtering by text,
-  status or *Blocked* never folds.
+- A lane in which every card is finished (done or cancelled) is hidden, whatever the status of its
+  epic or milestone; *Done epics* / *Done milestones* shows them. In the other lanes, three or more
+  finished cards fold into one stub. Filtering by text, status or *Blocked* neither hides nor folds.
 - Hovering or selecting a card highlights everything it waits for and everything waiting for it.
   Selecting opens a panel with the summary, the relations and a link to the item view.
 - Dragging from the edge of a card to another card adds a dependency; clicking an arrow or using

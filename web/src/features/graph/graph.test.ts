@@ -145,6 +145,23 @@ describe('visibleLanes', () => {
     });
   });
 
+  it('leaves a lane out once every card in it is finished', () => {
+    const mixed = build([
+      make('E1', { type: 'epic', status: 'in_progress' }),
+      make('E2', { type: 'epic' }),
+      make('A', { parent: 'E1', status: 'done' }),
+      make('B', { parent: 'E1', status: 'cancelled' }),
+      make('C', { parent: 'E2' }),
+    ]);
+    const lanes = (filter: Partial<typeof everything>, options = {}) =>
+      visibleLanes(mixed, { ...everything, ...filter }, { ...closed, ...options }).map((l) => l.id);
+    expect(lanes({})).toEqual(['E2']);
+    expect(lanes({}, { finishedLanes: true })).toEqual(['E2', 'E1']);
+    // A filter or a link that points at finished work still finds it.
+    expect(lanes({ text: 'of a' })).toEqual(['E1']);
+    expect(lanes({}, { selected: 'A' })).toEqual(['E2', 'E1']);
+  });
+
   it('never hides what a filter asked for', () => {
     expect(visibleLanes(graph, { ...everything, status: ['done'] }, closed)[0]).toMatchObject({
       cards: ['A', 'B'],

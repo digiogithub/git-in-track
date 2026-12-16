@@ -96,6 +96,7 @@ export function GraphPage() {
 
   const groupBy: GroupBy = search.group ?? 'epic';
   const tasks = search.tasks === true;
+  const finishedLanes = search.done === true;
   const status = useMemo(() => search.status?.split(',').filter(Boolean) ?? [], [search.status]);
   const blocked = search.blocked === true;
   // Typing must not wait for the router, so the field owns its text and the URL
@@ -123,8 +124,8 @@ export function GraphPage() {
   const selected = search.item && graph.nodes.has(search.item) ? search.item : undefined;
   const edge = graph.edges.find((candidate) => candidate.id === edgeId);
   const lanes = useMemo(
-    () => visibleLanes(graph, { status, blocked, text }, { unfolded, selected }),
-    [graph, status, blocked, text, unfolded, selected],
+    () => visibleLanes(graph, { status, blocked, text }, { unfolded, selected, finishedLanes }),
+    [graph, status, blocked, text, unfolded, selected, finishedLanes],
   );
 
   const select = useCallback(
@@ -216,6 +217,9 @@ export function GraphPage() {
   };
 
   const nodes = [...graph.nodes.values()];
+  const finishedCount = graph.lanes.filter((lane) => lane.finished).length;
+  const laneNoun = groupBy === 'epic' ? 'epics' : 'milestones';
+  const filtering = text.trim() !== '' || blocked || status.length > 0;
   const panel = {
     graph,
     project,
@@ -250,6 +254,18 @@ export function GraphPage() {
               }}
             />
             <span aria-hidden="true">Tasks</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Switch
+              checked={finishedLanes}
+              aria-label={`Show done ${laneNoun}`}
+              onCheckedChange={(checked) => {
+                setSearch({ done: checked || undefined });
+              }}
+            />
+            <span aria-hidden="true">
+              Done {laneNoun} <span className="text-muted-foreground">({finishedCount})</span>
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <label htmlFor={groupId} className="whitespace-nowrap">
@@ -323,7 +339,9 @@ export function GraphPage() {
         <p className="empty-state">
           {nodes.length === 0
             ? 'No stories yet. They appear here as soon as the project has one.'
-            : 'No item matches the filter.'}
+            : filtering
+              ? 'No item matches the filter.'
+              : `Everything here is finished. Turn on “Done ${laneNoun}” to see it.`}
         </p>
       ) : (
         <div className="relative min-h-0 flex-1">

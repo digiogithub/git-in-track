@@ -47,6 +47,8 @@ export type GraphLane = {
   /** The epic or milestone; absent for the catch-all lane. */
   item?: Item;
   progress: Tally;
+  /** Every card in it is finished, whatever the epic's own status says. */
+  finished: boolean;
 };
 
 /** Item id → the ids of everything that has to finish before it. */
@@ -258,7 +260,12 @@ function buildLanes(
       const item = items.get(id);
       // Stories carry the progress of a lane; its tasks are part of them.
       const stories = (members.get(id) ?? []).map((n) => n.item).filter((i) => i.type === 'story');
-      return { id, ...(item ? { item } : {}), progress: tally(stories, project) };
+      return {
+        id,
+        ...(item ? { item } : {}),
+        progress: tally(stories, project),
+        finished: !open(id),
+      };
     });
 }
 
@@ -278,13 +285,19 @@ export type VisibleLane = GraphLane & {
 };
 
 /**
- * What is on screen: the filter applied, finished work folded. A filter is a
- * question about specific cards, so it never hides its answer inside a stub.
+ * What is on screen: the filter applied, finished lanes left out unless asked
+ * for, finished work in the others folded. A filter is a question about specific
+ * cards, so neither of those ever hides its answer.
  */
 export function visibleLanes(
   graph: ProjectGraph,
   filter: GraphFilter,
-  options: { unfolded: ReadonlySet<string>; selected?: string | undefined },
+  options: {
+    unfolded: ReadonlySet<string>;
+    selected?: string | undefined;
+    /** Keep the lanes in which every card is finished. */
+    finishedLanes?: boolean;
+  },
 ): VisibleLane[] {
   const text = filter.text.trim().toLowerCase();
   const filtering = text !== '' || filter.blocked || filter.status.length > 0;
@@ -302,6 +315,9 @@ export function visibleLanes(
   return graph.lanes.flatMap((lane) => {
     const nodes = byLane.get(lane.id) ?? [];
     if (nodes.length === 0) return [];
+    // A link to a finished item still has to land on its card.
+    const open = nodes.some((node) => node.item.id === options.selected);
+    if (lane.finished && !filtering && !options.finishedLanes && !open) return [];
     const finished = nodes.filter((node) => node.finished);
     const foldable = !filtering && finished.length >= FOLD_FROM;
     const fold = foldable && !options.unfolded.has(lane.id);
