@@ -68,6 +68,10 @@ because a commit list cannot express them.
 - New diagnostics: `E-MEM-BLOCK`, `E-MEM-KEY`, `E-MEM-VERSION`, `E-MEM-HASH`, `E-MEM-LOCALID`,
   `E-MEM-VALIDTO`, `E-MEM-PARENT`, `E-KIND-NOT-BACKLOG`, `E-PROJ-KIND`, `E-TEAM-KEY-MEMORY`,
   `W-MEM-KEY-DUP`, `W-MEM-VERSION-DUP`, `W-MEM-SUPERSEDE-STATE`.
+- **Project graph** (`GIT-US-0223`, docs/05 §3.1). Every backlog project has a *graph* section: its
+  stories, and optionally its tasks, as cards in lanes by epic or milestone, ordered by dependency,
+  with their status and what blocks them. Dependencies can be added by dragging between cards and
+  removed from the arrow or the panel; they are stored as ordinary `blocked_by` links.
 
 ### Changed
 

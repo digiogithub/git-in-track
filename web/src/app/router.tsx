@@ -10,6 +10,7 @@ import { MilestoneList } from '@/features/backlog/MilestoneList';
 import { validateItemSearch } from '@/features/backlog/search';
 import { BoardList } from '@/features/boards/BoardList';
 import { validateNewItemSearch } from '@/features/editor/search';
+import { validateGraphSearch } from '@/features/graph/search';
 import { validateInboxSearch } from '@/features/inbox/search';
 import { KbViewer } from '@/features/kb/KbViewer';
 import { SettingsPage } from '@/features/settings/SettingsPage';
@@ -109,6 +110,17 @@ const milestonesRoute = createRoute({
   getParentRoute: () => projectRoute,
   path: 'milestones',
   component: MilestoneList,
+});
+
+/**
+ * Stories and their dependencies on a canvas (story GIT-US-0223). Grouping,
+ * filters and the open card live in the search params. Lazy, like the boards.
+ */
+const graphRoute = createRoute({
+  getParentRoute: () => projectRoute,
+  path: 'graph',
+  validateSearch: validateGraphSearch,
+  component: lazyRouteComponent(() => import('@/features/graph/GraphPage'), 'GraphPage'),
 });
 
 /**
@@ -252,6 +264,7 @@ export const routeTree = rootRoute.addChildren([
     inboxAcceptRoute,
     epicsRoute,
     milestonesRoute,
+    graphRoute,
     specsRoute,
     specsCoverageRoute,
     specsImpactRoute,
