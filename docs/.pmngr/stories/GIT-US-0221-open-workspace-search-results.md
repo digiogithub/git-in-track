@@ -2,14 +2,14 @@
 id: GIT-US-0221
 type: story
 title: Open workspace search results
-status: in_review
+status: done
 priority: medium
 parent: GIT-EP-0021
 author: claude-code
 labels: [web]
 estimate: 1
 created: 2026-12-16T12:32:08Z
-updated: 2026-12-16T12:32:08Z
+updated: 2026-12-16T19:44:53Z
 ---
 
 ## Description

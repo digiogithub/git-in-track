@@ -12,6 +12,15 @@ because a commit list cannot express them.
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [2.8.0] — 2026-12-16
+
+A minor release: memory items and knowledge-only projects in the core, the gintrack-hub proof of
+concept (built with `make build-hub`, not shipped in any release artifact), a project graph, and
+workspace search results that open what they found. Older binaries open memory files read-only;
+see Compatibility.
+
 ### Added
 
 - **gintrack-hub skeleton** (`GIT-US-0207`, ADR-043 Proposed, docs/02 §12.2). A separate, optional
@@ -2132,7 +2141,8 @@ each, `Contents: read and write`. GHCR needs no secret. The release workflow ver
 tokens before it builds anything and fails with the fix in the message when either is
 missing. Full procedure: [docs/09](docs/09-ci-cd-and-releases.md) §9 and §10.
 
-[Unreleased]: https://github.com/digiogithub/git-in-track/compare/v2.7.0...HEAD
+[Unreleased]: https://github.com/digiogithub/git-in-track/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/digiogithub/git-in-track/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/digiogithub/git-in-track/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/digiogithub/git-in-track/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/digiogithub/git-in-track/compare/v2.4.1...v2.5.0

@@ -2,13 +2,13 @@
 id: GIT-US-0222
 type: story
 title: MilestoneList test fails after its fixture due date
-status: in_review
+status: done
 priority: high
 author: claude-code
 labels: [web]
 estimate: 1
 created: 2026-12-16T12:36:25Z
-updated: 2026-12-16T12:36:25Z
+updated: 2026-12-16T19:44:53Z
 ---
 
 ## Description
