@@ -51,6 +51,7 @@ web/
       boards/                  # kanban + scrum boards, sprint planning, active cycle
       editor/                  # item editor and create pages (§8)
       feedback/                # feedback notes on items and KB pages (ADR-030)
+      graph/                   # the project graph: lanes, dependency arrows, link editing
       inbox/                   # the triage queue and the accept flow (ADR-033)
       metrics/                 # sprint metrics and charts
       retros/                  # retrospectives and improvement actions
@@ -149,7 +150,7 @@ state is shareable by URL and survives reloads.
   /p/$projectKey/specs                      SpecsPage     (as built, ?status= &coverage=)
   /p/$projectKey/specs/coverage             CoverageMatrixPage (as built, ?spec= &status=)
   /p/$projectKey/specs/$specId/$req         RequirementDetail (as built, $req = R<n>)
-  /p/$projectKey/graph                      LinkGraph (Phase 6)
+  /p/$projectKey/graph                      GraphPage     (as built, ?group= &tasks= &done= &status= &blocked= &q= &item=)
 /team/$teamId                            TeamLayout
   /team/$teamId/kb/*                        TeamKbViewer
   /team/$teamId/boards                      BoardList
@@ -264,6 +265,34 @@ no screen, so it is listed but cannot be opened. Escape closes the overlay and f
 to the element that had it. `ProjectLayout` mounts the overlay, so the shortcut does nothing
 outside a project. CodeMirror binds no Mod-Shift-F, but a keypress inside `.cm-editor` is
 left to the editor anyway.
+
+**Project graph (`/p/$projectKey/graph`, `features/graph/`, story GIT-US-0223).** The sidebar
+entry *<KEY> graph*. Stories are cards on a canvas, in one lane per epic or, with *Group by*,
+per milestone; *Tasks* adds the tasks as cards, in the lane of their story. Items in triage and
+deleted items are left out. A card's column is its dependency depth, so arrows point right: an
+arrow goes from an item to the one that waits for it, and is read from `blocked_by` and `blocks`
+on either side (doc 03 §12.1). Other relations between two cards are dotted lines. A dependency
+that a longer chain already implies is drawn, dashed, only while one of its ends is in focus.
+
+- *Blocked* is computed, not stored: an item in a `todo` status that waits for an unfinished item
+  of the same project. The card is hatched and names what it waits for. An item of another project
+  has no status here, so it is listed in the panel but never blocks.
+- A lane in which every card is finished (done or cancelled) is hidden, whatever the status of its
+  epic or milestone; *Done epics* / *Done milestones* shows them. In the other lanes, three or more
+  finished cards fold into one stub. Filtering by text, status or *Blocked* neither hides nor folds.
+- Hovering or selecting a card highlights everything it waits for and everything waiting for it.
+  Selecting opens a panel with the summary, the relations and a link to the item view.
+- Dragging from the edge of a card to another card adds a dependency; clicking an arrow or using
+  the panel removes it. The panel does both by keyboard. A new one is written as `blocked_by` on
+  the waiting item only (R-LINK-1); removing one clears every side that declares it. Both go
+  through `updateItem` with the item's `rev`, can be undone from the toast, and a dependency that
+  would close a cycle is refused. A read-only workspace shows the graph without these controls.
+- Drag the background or scroll to pan; Ctrl/Cmd and scroll to zoom. The grouping, the filters and
+  the selected item are in the URL.
+
+The model (`model.ts`) and the layout (`layout.ts`) are pure functions with fixed card sizes, so
+nothing is measured in the DOM and no graph library is involved. The page reads every item of the
+project before it draws, because a dependency on a page not loaded yet would look like none.
 
 **AddRepositoryWizard (`/repos/add`)** — Three steps.
 1. *Location*: in browser-only mode, "Choose folder" invokes
@@ -2221,7 +2250,7 @@ the set.
 | 3 | Team repo mounting, boards (kanban + scrum) with dnd-kit, sprint planning, remote reference cards, multi-project item table |
 | 4 | Commit-on-save settings card with a live message preview and per-repository git status (GIT-US-0020, done); sync panel with the status indicator and the dry-run preview, over the companion API and over isomorphic-git in the browser (GIT-US-0021, done); credential prompt in the sync panel, per-session in-memory tokens and the redaction rules (GIT-US-0023, done); conflict resolver UI (GIT-US-0022, done; git activity strips still to come) |
 | 5 | Agent/MCP status screen, call log, agent-oriented empty states and AGENTS.md surfacing in the KB |
-| 6 | Retro board and action promotion (GIT-US-0027, done); sprint metrics — burndown, cumulative flow, cycle/lead time and throughput, with the provenance of their history (GIT-US-0028, done, §16); link graph view, PWA polish, visual/a11y test gates, 1.0 |
+| 6 | Retro board and action promotion (GIT-US-0027, done); sprint metrics — burndown, cumulative flow, cycle/lead time and throughput, with the provenance of their history (GIT-US-0028, done, §16); link graph view (GIT-US-0223, done, §3.1), PWA polish, visual/a11y test gates, 1.0 |
 
 ---
 

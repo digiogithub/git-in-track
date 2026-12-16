@@ -72,6 +72,10 @@ because a commit list cannot express them.
   workspace search is now a link to the item, the spec of a requirement, or the knowledge-base page;
   until now only the project search overlay could open a hit. A source file has no screen and stays
   plain text.
+- **Project graph** (`GIT-US-0223`, docs/05 §3.1). Every backlog project has a *graph* section: its
+  stories, and optionally its tasks, as cards in lanes by epic or milestone, ordered by dependency,
+  with their status and what blocks them. Dependencies can be added by dragging between cards and
+  removed from the arrow or the panel; they are stored as ordinary `blocked_by` links.
 
 ### Changed
 

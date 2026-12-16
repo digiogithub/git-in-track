@@ -17,6 +17,7 @@ import {
   Plug,
   RefreshCw,
   Settings,
+  Workflow,
   X,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -351,6 +352,17 @@ function RepoNav({ rows }: { rows: RepoInfo[] }) {
                         <BookOpen aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                         <span className="truncate">{project} docs</span>
                       </Link>
+                      <BacklogOnly project={project}>
+                        <Link
+                          to="/p/$project/graph"
+                          params={{ project }}
+                          className={cn(navLinkClass, 'py-1 text-[0.8125rem]')}
+                          activeProps={{ className: navLinkActiveClass }}
+                        >
+                          <Workflow aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{project} graph</span>
+                        </Link>
+                      </BacklogOnly>
                       <BacklogOnly project={project}>
                         <Link
                           to="/p/$project/specs"
