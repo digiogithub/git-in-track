@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { useProjects } from '@/features/backlog/queries';
-import { hitKey, MIN_QUERY, queryTerms } from '@/features/search/search-hits';
+import { hitKey, hitTarget, MIN_QUERY, queryTerms } from '@/features/search/search-hits';
 import { HitRow } from '@/features/search/SearchHits';
 
 import { useTeams } from './active-team';
@@ -28,6 +28,9 @@ const SEARCH_LIMIT = 20;
  * Where the companion reports a Pando index (`fullTextSearch: 'pando'`), the
  * passages it considered related follow the exact matches as their own
  * labelled group, so a guess is never mistaken for a hit (GIT-US-0086).
+ *
+ * A row links to the item or the page it found; a hit without a screen, such
+ * as a source file, stays plain text.
  */
 export function WorkspaceSearch() {
   const provider = useProvider();
@@ -143,7 +146,7 @@ export function WorkspaceSearch() {
               </h3>
               <ul aria-label="Search results" className="space-y-2">
                 {exact.map((hit) => (
-                  <HitRow key={hitKey(hit)} hit={hit} terms={terms} />
+                  <HitRow key={hitKey(hit)} hit={hit} terms={terms} target={hitTarget(hit)} />
                 ))}
               </ul>
             </div>
@@ -156,7 +159,7 @@ export function WorkspaceSearch() {
               </h3>
               <ul aria-label="Related by meaning" className="space-y-2">
                 {semantic.map((hit) => (
-                  <HitRow key={hitKey(hit)} hit={hit} terms={terms} />
+                  <HitRow key={hitKey(hit)} hit={hit} terms={terms} target={hitTarget(hit)} />
                 ))}
               </ul>
             </div>

@@ -18,7 +18,7 @@ import { useUiPrefs } from '@/app/ui-prefs';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { hitKey, MIN_QUERY, queryTerms } from '@/features/search/search-hits';
+import { hitKey, hitTarget, MIN_QUERY, queryTerms } from '@/features/search/search-hits';
 import { HitRow } from '@/features/search/SearchHits';
 import { cn } from '@/lib/cn';
 
@@ -46,23 +46,6 @@ function inTab(hit: SearchHit, tab: Tab): boolean {
     default:
       return true;
   }
-}
-
-type HitTarget =
-  { kind: 'item'; project: string; id: string } | { kind: 'page'; project: string; path: string };
-
-/**
- * Where choosing a hit goes, or `null` when it has no screen: a `file` hit is
- * a document the index owns neither as an item nor as a page.
- */
-function hitTarget(hit: SearchHit, project: string): HitTarget | null {
-  const key = hit.project ?? project;
-  if (hit.kind === 'item' && hit.id) return { kind: 'item', project: key, id: hit.id };
-  // A requirement opens the spec that holds it (story GIT-US-0118).
-  if (hit.kind === 'requirement' && hit.spec) return { kind: 'item', project: key, id: hit.spec };
-  // The KB route's splat is the vault path, which is what a page hit carries.
-  if (hit.kind === 'page' && hit.path) return { kind: 'page', project: key, path: hit.path };
-  return null;
 }
 
 /** Ctrl+Shift+F, or Cmd+Shift+F on macOS; `code` covers non-Latin layouts. */
